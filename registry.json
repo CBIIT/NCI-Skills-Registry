@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-13",
+  "updated": "2026-12-01",
   "_comment": "This registry contains configured applications only.",
   "apps": [
     {
@@ -523,6 +523,29 @@
       ],
       "dashboardApiUrl": "https://xa573cap4myv6lpq3ftfjoj4mi0nivtx.lambda-url.us-east-1.on.aws/api/dashboard",
       "url": "https://xa573cap4myv6lpq3ftfjoj4mi0nivtx.lambda-url.us-east-1.on.aws/"
+    },
+    {
+      "id": "prep-for-demo",
+      "name": "Prep for Demo",
+      "description": "Python web application starter for Prep for Demo.",
+      "owner": "Lawrence Brem",
+      "ownerOffice": "CBIIT",
+      "contactEmail": "breml@mail.nih.gov",
+      "repository": "https://github.com/CBIIT/nci-ai-prep-for-demo",
+      "appType": "website",
+      "language": "python",
+      "deploymentType": "cloud-one",
+      "cloudTier": "Development",
+      "status": "in-development",
+      "audience": "unknown",
+      "requiresSignIn": null,
+      "dataSensitivity": "unknown",
+      "createdDate": "2026-12-01",
+      "skillsUsed": [
+        "nci-startup",
+        "hello-world-web-app",
+        "app-dashboard"
+      ]
     }
   ]
 }
