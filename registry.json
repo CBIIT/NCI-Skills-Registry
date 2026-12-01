@@ -536,16 +536,23 @@
       "language": "python",
       "deploymentType": "cloud-one",
       "cloudTier": "Development",
-      "status": "in-development",
-      "audience": "unknown",
-      "requiresSignIn": null,
-      "dataSensitivity": "unknown",
+      "status": "deployed-lower",
+      "audience": "public",
+      "requiresSignIn": false,
+      "dataSensitivity": "public",
       "createdDate": "2026-12-01",
       "skillsUsed": [
         "nci-startup",
         "hello-world-web-app",
-        "app-dashboard"
-      ]
+        "app-dashboard",
+        "cloud-one-github-actions-lambda-deployment"
+      ],
+      "stackName": "prep-for-demo-dev",
+      "url": "https://6b4zbjisz2l23rbdu6tl5zlwru0wdbdj.lambda-url.us-east-1.on.aws/",
+      "healthCheckUrl": "https://6b4zbjisz2l23rbdu6tl5zlwru0wdbdj.lambda-url.us-east-1.on.aws/health",
+      "healthStatus": "ok",
+      "healthCheckedAt": "2026-12-01T17:04:49Z",
+      "dashboardApiUrl": "https://6b4zbjisz2l23rbdu6tl5zlwru0wdbdj.lambda-url.us-east-1.on.aws/api/dashboard"
     }
   ]
 }
