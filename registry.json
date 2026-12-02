@@ -566,14 +566,14 @@
       "appType": "website",
       "language": "python",
       "deploymentType": "cloud-one",
-      "cloudTier": "not yet deployed",
+      "cloudTier": "Development",
       "stackName": "demo-for-the-gensi-group-dev",
-      "status": "planning",
-      "healthCheckUrl": null,
-      "healthStatus": "none",
-      "healthCheckedAt": null,
+      "status": "deployed-lower",
+      "healthCheckUrl": "https://f67xhozjojg5wc6dn2cqzrbr740otxzq.lambda-url.us-east-1.on.aws/health",
+      "healthStatus": "ok",
+      "healthCheckedAt": "2026-12-02T19:06:15Z",
       "audience": "unknown",
-      "requiresSignIn": null,
+      "requiresSignIn": false,
       "dataSensitivity": "unknown",
       "createdDate": "2026-12-02",
       "skillsUsed": [
@@ -581,7 +581,9 @@
         "hello-world-web-app",
         "app-dashboard",
         "cloud-one-github-actions-lambda-deployment"
-      ]
+      ],
+      "url": "https://f67xhozjojg5wc6dn2cqzrbr740otxzq.lambda-url.us-east-1.on.aws/",
+      "dashboardApiUrl": "https://f67xhozjojg5wc6dn2cqzrbr740otxzq.lambda-url.us-east-1.on.aws/api/dashboard"
     }
   ]
 }
