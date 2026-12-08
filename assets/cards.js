@@ -149,6 +149,7 @@ function buildCard(app) {
     app.status ? labelFor("status", app.status) : null,
   ].filter(Boolean);
   card.append(el("p", "hint", tags.join(" · ")));
+  if (app.expiresOn) card.append(el("p", "hint", `Expiration (UTC): ${app.expiresOn}`));
   if (app.description) card.append(el("p", "app-card-desc", String(app.description)));
 
   const metrics = el("div", "app-card-body");

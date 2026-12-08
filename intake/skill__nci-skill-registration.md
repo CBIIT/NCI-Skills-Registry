@@ -37,6 +37,7 @@ Do not use this skill when:
 - Current skill version or source revision, when available.
 - Deployment status: `local-only`, `dev`, `qa`, `stage`, or `production`.
 - URL for each deployed environment; local-only skills must not claim deployed URLs.
+- `expiresOn` for deployed apps: the deployment's expiration date in `YYYY-MM-DD` (00:00 UTC). When set or renewed, it must be no more than 30 days ahead for Development, QA, or Stage and no more than five calendar years ahead for production. An undeployed app may record a target date.
 - Optional major-change summary and release notes.
 
 ## Output
@@ -58,6 +59,7 @@ Never claim that a registry change was committed or merged unless the operation 
 4. Validate the proposed entry against `registry.schema.json` and reject missing owners, dates, invalid statuses, duplicate IDs, or invalid URLs.
 5. Preserve the original `created_date` on updates and set `last_updated_date` to the date of the material change.
 6. For `local-only`, keep environment URLs empty. For every other deployment status, include the URL for each environment that exists and identify environments that are not yet deployed.
+   Update `expiresOn` when the deployment date changes. If enforcement is not verified, treat the recorded date as a target, not as proof that the app will shut down.
 7. Prepare the smallest registry change possible.
 8. Submit the change as a pull request when authenticated repository automation is available. Never put credentials in the skill metadata or output.
 9. Report the exact change, validation result, and pull request or failure details.

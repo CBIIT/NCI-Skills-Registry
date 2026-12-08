@@ -69,6 +69,12 @@
             "deployed-production"
           ]
         },
+        "expiresOn": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Recorded expiration date (YYYY-MM-DD, 00:00 UTC). For apps without verified enforcement, this is a target date."
+        },
 
         "healthCheckUrl": {
           "type": ["string", "null"],
@@ -92,6 +98,14 @@
 
         "createdDate": { "type": "string" },
         "skillsUsed": { "type": "array", "items": { "type": "string" } }
+      },
+      "if": {
+        "properties": {
+          "status": { "enum": ["deployed-lower", "deployed-stage", "deployed-production"] }
+        }
+      },
+      "then": {
+        "required": ["expiresOn"]
       }
     }
   }
