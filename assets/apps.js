@@ -5,6 +5,7 @@ const COLUMNS = [
   { key: "owner", label: "Owner" },
   { key: "type", label: "Type" },
   { key: "deployment", label: "Deployment" },
+  { key: "expiresOn", label: "Expiration (UTC)" },
   { key: "health", label: "Health" },
   { key: "dataSensitivity", label: "Data" },
   { key: "repository", label: "Repository" },
