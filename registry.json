@@ -1,8 +1,27 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-08",
+  "updated": "2026-12-11",
   "_comment": "This registry contains configured applications only.",
   "apps": [
+    {
+      "id": "testing-101",
+      "name": "Testing 101",
+      "description": "Python web app starting with a Hello, World page and application dashboard.",
+      "owner": "Lawrence Brem",
+      "ownerOffice": "CBIIT",
+      "repository": "https://github.com/CBIIT/nci-ai-testing-101",
+      "appType": "website",
+      "language": "python",
+      "deploymentType": "cloud-one",
+      "cloudTier": "not yet deployed",
+      "status": "planning",
+      "createdDate": "2026-12-11",
+      "skillsUsed": [
+        "nci-startup",
+        "hello-world-web-app",
+        "app-dashboard"
+      ]
+    },
     {
       "id": "nci-application-registry",
       "name": "NCI Application Registry",
