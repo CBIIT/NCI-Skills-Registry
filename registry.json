@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-08",
+  "updated": "2026-12-16",
   "_comment": "This registry contains configured applications only.",
   "apps": [
     {
@@ -604,6 +604,20 @@
       ],
       "url": "https://f67xhozjojg5wc6dn2cqzrbr740otxzq.lambda-url.us-east-1.on.aws/",
       "dashboardApiUrl": "https://f67xhozjojg5wc6dn2cqzrbr740otxzq.lambda-url.us-east-1.on.aws/api/dashboard"
+    },
+    {
+      "id": "icge-generation",
+      "name": "ICGE Generation",
+      "description": "Browser-based tool for preparing Independent Government Cost Estimates.",
+      "owner": "Lawrence Brem",
+      "appType": "website",
+      "language": "javascript",
+      "deploymentType": "github-pages",
+      "status": "deployed-production",
+      "expiresOn": "2030-11-19",
+      "audience": "named-group",
+      "requiresSignIn": true,
+      "createdDate": "2026-12-15"
     }
   ]
 }
