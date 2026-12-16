@@ -610,6 +610,8 @@
       "name": "ICGE Generation",
       "description": "Browser-based tool for preparing Independent Government Cost Estimates.",
       "owner": "Lawrence Brem",
+      "repository": "https://github.com/CBIIT/nci-ai-icge-generation",
+      "url": "https://refactored-adventure-68yrq33.pages.github.io/",
       "appType": "website",
       "language": "javascript",
       "deploymentType": "github-pages",
