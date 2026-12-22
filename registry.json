@@ -32,7 +32,7 @@
     {
       "id": "ai-budget-dashboard",
       "name": "AI Budget Dashboard",
-      "description": "GitHub Enterprise budget and AI usage dashboard, published as a private GitHub Pages site.",
+      "description": "GitHub Enterprise budget and AI usage dashboard deployed to Cloud One Development.",
       "owner": "Lawrence Brem",
       "ownerOffice": "CBIIT",
       "contactEmail": "breml@nih.gov",
@@ -40,20 +40,21 @@
       "repository": "https://github.com/CBIIT/github-ai-budget-dashboard",
       "appType": "website",
       "language": "python",
-      "deploymentType": "github-pages",
+      "deploymentType": "cloud-one",
+      "cloudTier": "Development",
+      "stackName": "github-ai-budget-dashboard-dev",
       "status": "deployed-lower",
       "expiresOn": "2027-01-07",
-      "healthCheckType": "github-pages",
-      "healthCheckMaxAgeHours": 3,
-      "audience": "named-group",
-      "requiresSignIn": true,
+      "healthCheckUrl": "https://8kv56llwxg.execute-api.us-east-1.amazonaws.com/dev/health",
+      "audience": "nci-wide",
+      "requiresSignIn": false,
       "dataSensitivity": "internal",
       "createdDate": "2026-06-29",
       "skillsUsed": [
         "nci-startup",
         "cloud-one-github-actions-lambda-deployment"
       ],
-      "url": "https://legendary-adventure-qq9w298.pages.github.io/"
+      "url": "https://8kv56llwxg.execute-api.us-east-1.amazonaws.com/dev/dashboard"
     },
     {
       "id": "seventh-try",
