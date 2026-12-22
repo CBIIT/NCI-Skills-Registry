@@ -1,6 +1,15 @@
-import { loadRegistry, labelFor } from "./registry-data.js?v=20261001";
+import { loadRegistry, labelFor } from "./registry-data.js?v=20261222";
 
 const DASHBOARD_TIMEOUT_MS = 8000;
+
+const HEALTH_TEXT = {
+  ok: "Healthy",
+  degraded: "Degraded",
+  unreachable: "Not responding",
+  unknown: "Unknown",
+  stale: "Out of date",
+  none: "No health check",
+};
 
 const SUMMARY_PILL = {
   ok: { text: "Operational", tone: "ok" },
@@ -150,6 +159,7 @@ function buildCard(app) {
   ].filter(Boolean);
   card.append(el("p", "hint", tags.join(" · ")));
   if (app.expiresOn) card.append(el("p", "hint", `Expiration (UTC): ${app.expiresOn}`));
+  card.append(el("p", "hint", `Health: ${HEALTH_TEXT[app.liveHealth?.state] ?? HEALTH_TEXT.unknown}`));
   if (app.description) card.append(el("p", "app-card-desc", String(app.description)));
 
   const metrics = el("div", "app-card-body");

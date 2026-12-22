@@ -28,6 +28,53 @@ Some dashboard APIs allow requests only from the deployed registry origin
 (`https://cbiit.github.io`). Those cards will show "Unavailable" when the
 registry is served locally.
 
+## Health checks
+
+The [Publish GitHub Pages](.github/workflows/pages.yml) workflow runs every 15
+minutes, as well as on each push to `main` and on demand. It runs
+[health-check.mjs](health-check.mjs), which checks every app and publishes the
+latest results with the site as `health.json`. Results are never committed and
+no history is kept. The Applications table, Health chart and App cards read that
+file.
+
+Each app chooses its check in [registry.json](registry.json):
+
+- **`healthCheckUrl`** (type `http`, the default): a `GET` request with a
+  10-second timeout and one retry on connection failure. A `2xx` response is
+  healthy unless its JSON `status` reports a problem. Other HTTP responses are
+  degraded, and no response is "not responding".
+- **`"healthCheckType": "github-pages"`**: for private GitHub Pages sites, which
+  send every visitor to GitHub sign-in. The app is healthy when the newest
+  finished deployment to its repository's `github-pages` environment succeeded
+  within `healthCheckMaxAgeHours` (7 days if omitted). Set the limit to match
+  how often the site is redeployed. An older successful deployment is degraded.
+
+GitHub can start scheduled runs late or skip them. When the latest results are
+more than 60 minutes old, or `health.json` is missing (for example, when the
+site is served locally), the registry shows health as out of date or unknown,
+never as healthy.
+
+### Credentials for GitHub Pages checks
+
+`github-pages` checks need read access to deployments in each app's repository.
+Without it, those apps show as unknown. Use a GitHub App installed on those
+repositories with the **Deployments: read** permission only, and set:
+
+- repository variable `HEALTH_CHECK_APP_ID`
+- repository secret `HEALTH_CHECK_APP_PRIVATE_KEY`
+
+Each run creates a one-hour installation token that can only read deployments
+on the repositories that use `github-pages` checks. If an app can't be used, a
+fine-grained token with **Deployments: read** on those repositories can be
+stored as the `HEALTH_CHECK_TOKEN` secret instead.
+
+To run the checks and tests locally (Node.js 20 or later):
+
+```sh
+npm run health-check   # writes health.json; set HEALTH_CHECK_GITHUB_TOKEN for github-pages checks
+npm test
+```
+
 ## Application expiration
 
 Deployed apps must record `expiresOn` in [registry.json](registry.json) as

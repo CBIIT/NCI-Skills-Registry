@@ -1,0 +1,9 @@
+{
+  "name": "nci-skills-registry",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "health-check": "node health-check.mjs registry.json health.json",
+    "test": "node --test"
+  }
+}

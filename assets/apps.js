@@ -1,4 +1,4 @@
-import { loadRegistry, filterApps, labelFor, DIMENSIONS } from "./registry-data.js?v=20261001";
+import { loadRegistry, filterApps, labelFor, DIMENSIONS } from "./registry-data.js?v=20261222";
 
 const COLUMNS = [
   { key: "name", label: "Application" },
@@ -12,9 +12,11 @@ const COLUMNS = [
 ];
 
 const HEALTH_PILL = {
-  ok: { text: "Responding", tone: "ok" },
+  ok: { text: "Healthy", tone: "ok" },
   degraded: { text: "Degraded", tone: "warn" },
   unreachable: { text: "Not responding", tone: "bad" },
+  unknown: { text: "Unknown", tone: "" },
+  stale: { text: "Out of date", tone: "warn" },
   none: { text: "No health check", tone: "" },
 };
 
@@ -66,14 +68,22 @@ function deploymentCell(app) {
 }
 
 
+function formatCheckedAt(value) {
+  const date = new Date(value);
+  if (typeof value !== "string" || Number.isNaN(date.getTime())) return null;
+  return date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
 function healthCell(app) {
-  const hasCheck = typeof app.healthCheckUrl === "string" && app.healthCheckUrl.trim() !== "";
-  const state = HEALTH_PILL[hasCheck ? (app.healthStatus ?? "unreachable") : "none"] ?? HEALTH_PILL.none;
+  const health = app.liveHealth ?? { state: "none" };
+  const state = HEALTH_PILL[health.state] ?? HEALTH_PILL.unknown;
 
   const cell = document.createDocumentFragment();
-  cell.append(pill(state.text, state.tone));
+  const statusPill = pill(state.text, state.tone);
+  if (health.detail) statusPill.title = health.detail;
+  cell.append(statusPill);
 
-  const href = safeUrl(app.healthCheckUrl);
+  const href = health.type === "http" ? safeUrl(app.healthCheckUrl) : null;
   if (href) {
     const link = document.createElement("a");
     link.href = href;
@@ -82,6 +92,16 @@ function healthCell(app) {
     link.style.marginLeft = "8px";
     link.style.fontSize = "12px";
     cell.append(link);
+  }
+
+  const checked = formatCheckedAt(health.checkedAt);
+  const source = health.type === "github-pages" ? "Pages deployment" : null;
+  const secondary = [source, checked ? `checked ${checked}` : null].filter(Boolean).join(" · ");
+  if (secondary) {
+    const sub = document.createElement("div");
+    sub.className = "cell-sub";
+    sub.textContent = secondary;
+    cell.append(sub);
   }
   return cell;
 }

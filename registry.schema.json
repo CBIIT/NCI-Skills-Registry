@@ -76,15 +76,19 @@
           "description": "Recorded expiration date (YYYY-MM-DD, 00:00 UTC). For apps without verified enforcement, this is a target date."
         },
 
+        "healthCheckType": {
+          "enum": ["http", "github-pages"],
+          "description": "How the scheduled health check runs. 'http' (the default when healthCheckUrl is set) requests healthCheckUrl. 'github-pages' is for private GitHub Pages sites, which require sign-in: the app is healthy when the latest deployment to the repository's github-pages environment succeeded."
+        },
         "healthCheckUrl": {
           "type": ["string", "null"],
-          "description": "Absolute http(s) URL, or null when the app has no health check"
+          "description": "Absolute http(s) URL, or null when the app has no health check. Results are published in the generated health.json, not stored here."
         },
-        "healthStatus": {
-          "enum": ["ok", "degraded", "unreachable", "none"],
-          "description": "Last observed result. 'none' means no health check exists."
+        "healthCheckMaxAgeHours": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "For 'github-pages' checks only: report the app as degraded when its last successful deployment is older than this many hours. Set it to match how often the site is redeployed. Defaults to 168 (7 days) when omitted."
         },
-        "healthCheckedAt": { "type": ["string", "null"] },
 
         "dashboardApiUrl": {
           "type": ["string", "null"],
@@ -106,6 +110,12 @@
       },
       "then": {
         "required": ["expiresOn"]
+      },
+      "dependentSchemas": {
+        "healthCheckType": {
+          "if": { "properties": { "healthCheckType": { "const": "github-pages" } } },
+          "then": { "required": ["repository", "healthCheckMaxAgeHours"] }
+        }
       }
     }
   }

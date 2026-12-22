@@ -3,32 +3,83 @@ name: Publish GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # Every 15 minutes, offset from the top of the hour, when GitHub most often delays scheduled runs.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # Let an in-progress deployment finish; a newer run waits instead of cancelling it.
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: List repositories that need Pages deployment checks
+        id: pages-repos
+        run: |
+          repos=$(jq -r --arg owner "$GITHUB_REPOSITORY_OWNER" '
+            [.apps[]
+              | select(.healthCheckType == "github-pages")
+              | .repository // ""
+              | capture("^https://github\\.com/(?<owner>[^/]+)/(?<name>[^/#?]+)")?
+              | select((.owner | ascii_downcase) == ($owner | ascii_downcase))
+              | .name | sub("\\.git$"; "")]
+            | unique | join(",")' registry.json)
+          echo "repositories=$repos" >> "$GITHUB_OUTPUT"
+      # Short-lived token that can only read deployments on the listed repositories.
+      - name: Create read-only GitHub App token
+        id: app-token
+        if: vars.HEALTH_CHECK_APP_ID != '' && steps.pages-repos.outputs.repositories != ''
+        continue-on-error: true
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.HEALTH_CHECK_APP_ID }}
+          private-key: ${{ secrets.HEALTH_CHECK_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.pages-repos.outputs.repositories }}
+          permission-deployments: read
+      # Results are published with the site as health.json and never committed.
+      # A failed check must not block publishing; the site marks old results as out of date.
+      - name: Check application health
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          HEALTH_CHECK_GITHUB_TOKEN: ${{ steps.app-token.outputs.token || secrets.HEALTH_CHECK_TOKEN }}
+        run: node health-check.mjs registry.json health.json
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
