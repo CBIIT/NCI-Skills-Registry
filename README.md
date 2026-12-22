@@ -42,18 +42,20 @@ Each app chooses its check in [registry.json](registry.json):
 - **`healthCheckUrl`** (type `http`, the default): a `GET` request with a
   10-second timeout and one retry on connection failure. A `2xx` response is
   healthy unless its JSON `status` reports a problem. Other HTTP responses are
-  degraded, and no response is "not responding".
+  degraded, and no response is "not responding". A `403` that AWS API Gateway
+  itself returns (`ForbiddenException`, for example from a firewall) is
+  "blocked": the request never reached the app, so it is neither healthy nor
+  unhealthy.
 - **`"healthCheckType": "github-pages"`**: for private GitHub Pages sites, which
   send every visitor to GitHub sign-in. The app is healthy when the newest
   finished deployment to its repository's `github-pages` environment succeeded
   within `healthCheckMaxAgeHours` (7 days if omitted). Set the limit to match
   how often the site is redeployed. An older successful deployment is degraded.
 
-Cloud One non-production API Gateway apps currently show as degraded with
-HTTP 403. Cloud One attaches a centrally managed WAF to those stages, and it
-blocks requests from the GitHub-hosted runners that run the checks, even when
-the app is healthy. This is a known, accepted limitation until a Cloud One WAF
-exception is approved.
+Cloud One non-production API Gateway apps currently show as blocked. Cloud One
+attaches a centrally managed WAF to those stages, and it rejects requests from
+the GitHub-hosted runners that run the checks, even when the app is healthy.
+Apps moving to production must allow the health check through.
 
 GitHub can start scheduled runs late or skip them. When the latest results are
 more than 60 minutes old, or `health.json` is missing (for example, when the

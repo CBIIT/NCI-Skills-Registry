@@ -1,4 +1,4 @@
-import { loadRegistry, labelFor } from "./registry-data.js?v=20261222";
+import { loadRegistry, labelFor } from "./registry-data.js?v=20261222b";
 
 const DASHBOARD_TIMEOUT_MS = 8000;
 
@@ -6,6 +6,7 @@ const HEALTH_TEXT = {
   ok: "Healthy",
   degraded: "Degraded",
   unreachable: "Not responding",
+  blocked: "Blocked by firewall",
   unknown: "Unknown",
   stale: "Out of date",
   none: "No health check",
