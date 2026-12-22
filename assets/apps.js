@@ -1,4 +1,4 @@
-import { loadRegistry, filterApps, labelFor, DIMENSIONS } from "./registry-data.js?v=20261222";
+import { loadRegistry, filterApps, labelFor, DIMENSIONS } from "./registry-data.js?v=20261222b";
 
 const COLUMNS = [
   { key: "name", label: "Application" },
@@ -15,6 +15,7 @@ const HEALTH_PILL = {
   ok: { text: "Healthy", tone: "ok" },
   degraded: { text: "Degraded", tone: "warn" },
   unreachable: { text: "Not responding", tone: "bad" },
+  blocked: { text: "Blocked", tone: "" },
   unknown: { text: "Unknown", tone: "" },
   stale: { text: "Out of date", tone: "warn" },
   none: { text: "No health check", tone: "" },

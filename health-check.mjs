@@ -72,18 +72,32 @@ async function discardBody(response) {
   }
 }
 
-async function bodyStatus(response) {
+async function readJsonBody(response) {
   const type = response.headers?.get?.("content-type") ?? "";
   if (!type.includes("json")) {
     await discardBody(response);
     return null;
   }
   try {
-    const data = await response.json();
-    return typeof data?.status === "string" ? data.status.toLowerCase() : null;
+    return await response.json();
   } catch {
     return null;
   }
+}
+
+// API Gateway answers 403 ForbiddenException itself when a WAF or resource policy rejects the caller.
+// The request never reached the app, so the result says nothing about the app's health.
+export function isGatewayRejection(response, body, url) {
+  if (response.status !== 403) return false;
+  const errorType = response.headers?.get?.("x-amzn-errortype") ?? "";
+  if (/^ForbiddenException(?::|$)/.test(errorType)) return true;
+  let host = "";
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    return false;
+  }
+  return /\.execute-api\.[a-z0-9-]+\.amazonaws\.com$/.test(host) && body?.message === "Forbidden";
 }
 
 export async function checkHttp(app, { fetchImpl = fetch, timeoutMs = REQUEST_TIMEOUT_MS, retries = 1 } = {}) {
@@ -101,7 +115,16 @@ export async function checkHttp(app, { fetchImpl = fetch, timeoutMs = REQUEST_TI
         signal: AbortSignal.timeout(timeoutMs),
       });
       const responseTimeMs = Date.now() - started;
-      const reported = await bodyStatus(response);
+      const body = await readJsonBody(response);
+      const reported = typeof body?.status === "string" ? body.status.toLowerCase() : null;
+      if (isGatewayRejection(response, body, url)) {
+        return {
+          status: "blocked",
+          httpStatus: response.status,
+          responseTimeMs,
+          detail: "AWS API Gateway refused the health checker (for example, Cloud One's managed firewall), so the app's health could not be checked.",
+        };
+      }
       if (!response.ok) {
         return { status: "degraded", httpStatus: response.status, responseTimeMs, detail: `Health check returned HTTP ${response.status}.` };
       }

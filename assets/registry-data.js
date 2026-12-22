@@ -41,13 +41,14 @@ export const LANGUAGES = [
 export const HEALTH_STATES = [
   { value: "responding", label: "Healthy" },
   { value: "not-responding", label: "Unhealthy" },
+  { value: "blocked", label: "Blocked by firewall" },
   { value: "unknown", label: "Health unknown or out of date" },
   { value: "none", label: "No health check" },
 ];
 
 const HEALTH_URL = new URL("../health.json", import.meta.url);
 const DEFAULT_STALE_AFTER_MINUTES = 60;
-const REPORTED_STATES = new Set(["ok", "degraded", "unreachable", "unknown"]);
+const REPORTED_STATES = new Set(["ok", "degraded", "unreachable", "blocked", "unknown"]);
 
 export const DIMENSIONS = {
   deployment: { title: "Deployment type", buckets: DEPLOYMENT_TYPES, of: bucketDeployment },
@@ -125,6 +126,7 @@ function bucketHealth(app) {
   const state = app.liveHealth?.state ?? (healthCheckType(app) ? "unknown" : "none");
   if (state === "ok") return "responding";
   if (state === "degraded" || state === "unreachable") return "not-responding";
+  if (state === "blocked") return "blocked";
   if (state === "none") return "none";
   return "unknown";
 }

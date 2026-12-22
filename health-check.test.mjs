@@ -159,13 +159,31 @@ test("appHealth never shows missing or stale results as healthy", () => {
   assert.deepEqual(healthReportState(report, later), { available: true, stale: true, generatedAt: report.generatedAt });
 });
 
+test("checkHttp reports API Gateway rejections as blocked, but app 403s as degraded", async () => {
+  const gatewayUrl = "https://abc123.execute-api.us-east-1.amazonaws.com/dev/health";
+  const withHeader = async () =>
+    new Response(JSON.stringify({ message: "Forbidden" }), {
+      status: 403,
+      headers: { "content-type": "application/json", "x-amzn-errortype": "ForbiddenException" },
+    });
+  assert.equal((await checkHttp({ healthCheckUrl: "https://app.example/health" }, { fetchImpl: withHeader })).status, "blocked");
+
+  const bodyOnly = async () => json({ message: "Forbidden" }, 403);
+  assert.equal((await checkHttp({ healthCheckUrl: gatewayUrl }, { fetchImpl: bodyOnly })).status, "blocked");
+  assert.equal((await checkHttp({ healthCheckUrl: "https://app.example/health" }, { fetchImpl: bodyOnly })).status, "degraded");
+
+  const appForbidden = async () => json({ status: "error" }, 403);
+  assert.equal((await checkHttp({ healthCheckUrl: gatewayUrl }, { fetchImpl: appForbidden })).status, "degraded");
+});
+
 test("the health chart buckets stale results as unknown", () => {
   const apps = [
     { liveHealth: { state: "ok" } },
     { liveHealth: { state: "unreachable" } },
+    { liveHealth: { state: "blocked" } },
     { liveHealth: { state: "stale" } },
     { liveHealth: { state: "none" } },
   ];
   const counts = Object.fromEntries(tally(apps, "health").map((entry) => [entry.value, entry.count]));
-  assert.deepEqual(counts, { responding: 1, "not-responding": 1, unknown: 1, none: 1 });
+  assert.deepEqual(counts, { responding: 1, "not-responding": 1, blocked: 1, unknown: 1, none: 1 });
 });

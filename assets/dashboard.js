@@ -1,4 +1,4 @@
-import { loadRegistry, tally, DIMENSIONS } from "./registry-data.js?v=20261222";
+import { loadRegistry, tally, DIMENSIONS } from "./registry-data.js?v=20261222b";
 import { donutChart, legend } from "./donut.js";
 
 const CHARTS = [
