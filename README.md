@@ -49,6 +49,11 @@ Each app chooses its check in [registry.json](registry.json):
   within `healthCheckMaxAgeHours` (7 days if omitted). Set the limit to match
   how often the site is redeployed. An older successful deployment is degraded.
 
+Cloud One non-production API Gateway apps currently show as degraded with
+HTTP 403. Checks run on GitHub, outside the NCI network, and Cloud One's managed
+WAF blocks those requests even when the app is healthy. This is a known, accepted
+limitation until a Cloud One WAF exception is approved.
+
 GitHub can start scheduled runs late or skip them. When the latest results are
 more than 60 minutes old, or `health.json` is missing (for example, when the
 site is served locally), the registry shows health as out of date or unknown,
